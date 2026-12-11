@@ -8,30 +8,21 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "http://localhost:8000";
 
 /**
- * Fast path for the block check. Reading the per-store blocklist from Edge
- * Config answers from Vercel's own network, so a normal visit no longer costs a
- * round trip to our API on every request. The backend writes these lists
- * (app/edge_config.py), and the key format must match its key_for().
+ * Fast path for the block check. On the AWS edge, the storefront router (see
+ * deploy/aws/storefront-router in the backend repo) has already compared the
+ * visitor's IP with the store's blocklist and says so in x-edge-blocked: 1 or
+ * 0. Trusting it is safe because the router deletes any copy of that header a
+ * visitor sends, and this app is reachable only through the router.
  *
- * Returns null when it can't answer (not configured, or the read failed), so
- * the caller falls back to asking the API rather than treating that as "not
- * blocked".
+ * Returns null when the header is absent (local development, or anything not
+ * behind the router), so the caller falls back to asking the API rather than
+ * treating "can't tell" as "not blocked".
  */
-async function blockedByEdgeConfig(host: string, clientIp: string): Promise<boolean | null> {
-  const connection = process.env.EDGE_CONFIG;
-  if (!connection) return null;
-  try {
-    const url = new URL(connection);
-    const key = `ipb_${host.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
-    url.pathname = `${url.pathname}/item/${key}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (res.status === 404) return false; // this store has never blocked anyone
-    if (!res.ok) return null;
-    const ips: unknown = await res.json();
-    return Array.isArray(ips) && ips.includes(clientIp);
-  } catch {
-    return null;
-  }
+function blockedByRouter(request: NextRequest): boolean | null {
+  const flag = request.headers.get("x-edge-blocked");
+  if (flag === "1") return true;
+  if (flag === "0") return false;
+  return null;
 }
 
 /**
@@ -56,9 +47,13 @@ async function blockedByEdgeConfig(host: string, clientIp: string): Promise<bool
  * an arbitrary custom header name, so it passes through untouched — see
  * app/main.py's ip_block middleware, which checks this header first.
  */
-async function checkIpBlocked(host: string, clientIp: string | undefined): Promise<boolean> {
+async function checkIpBlocked(
+  request: NextRequest,
+  host: string,
+  clientIp: string | undefined,
+): Promise<boolean> {
   if (!clientIp) return false;
-  const fast = await blockedByEdgeConfig(host, clientIp);
+  const fast = blockedByRouter(request);
   if (fast !== null) return fast;
   try {
     const res = await fetch(`${API_BASE_URL}/public/site/${host}`, {
@@ -134,7 +129,7 @@ export async function middleware(request: NextRequest) {
       request.headers.get("host") ||
       ""
     ).split(":")[0];
-    if (realHost && (await checkIpBlocked(realHost, clientIp))) {
+    if (realHost && (await checkIpBlocked(request, realHost, clientIp))) {
       return NextResponse.rewrite(new URL("/blocked", request.url));
     }
   }

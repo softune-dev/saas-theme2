@@ -465,6 +465,13 @@ export function Header({
                         {link.label}
                       </Link>
                     ))}
+                    <Link
+                      href="/track-order"
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-base font-semibold text-[var(--foreground)] hover:bg-[var(--muted)]"
+                    >
+                      Track order
+                    </Link>
                   </nav>
                 </div>
 
@@ -494,15 +501,6 @@ export function Header({
                 </div>
               </div>
 
-              <div className="border-t border-[var(--border)] pt-4">
-                <Link
-                  href="/track-order"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] py-2.5 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--muted)]"
-                >
-                  Track order
-                </Link>
-              </div>
             </motion.div>
           </>
         )}

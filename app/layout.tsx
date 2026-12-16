@@ -35,6 +35,7 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Header } from "@/components/header/Header";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { MobileBottomNav } from "@/components/header/MobileBottomNav";
 import { PreviewRouteBeacon } from "@/components/dev/PreviewRouteBeacon";
 import { PageViewBeacon } from "@/components/analytics/PageViewBeacon";
 import { PixelRouteTracker } from "@/components/analytics/PixelRouteTracker";
@@ -399,6 +400,7 @@ export default async function RootLayout({
                 <Header categories={categories} />
                 <main className="flex-1">{children}</main>
                 <CartDrawer />
+                <MobileBottomNav />
                 <EventPopupModal event={popupEvent} />
               </CartProvider>
             </ToastProvider>

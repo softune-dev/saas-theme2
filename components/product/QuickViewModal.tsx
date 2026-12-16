@@ -96,13 +96,26 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
         <div className="w-full shrink-0 p-3 md:w-1/2 md:p-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[var(--muted)]">
             {product.images[selectedImage] || product.images[0] ? (
-              <Image
-                src={product.images[selectedImage] || product.images[0]}
-                alt={product.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-              />
+              <>
+                {/* The same photo, blown up and blurred, fills the empty sides
+                 * so the real one can be shown whole (object-contain) without
+                 * bare bars around it. */}
+                <Image
+                  src={product.images[selectedImage] || product.images[0]}
+                  alt=""
+                  aria-hidden
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="scale-125 object-cover blur-2xl opacity-70"
+                />
+                <Image
+                  src={product.images[selectedImage] || product.images[0]}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="relative object-contain"
+                />
+              </>
             ) : null}
             {discount && discount > 0 ? (
               <span className="absolute left-2.5 top-2.5 rounded-md bg-[var(--brand)] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[var(--brand-fg)] shadow-sm">

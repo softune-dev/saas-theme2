@@ -76,7 +76,7 @@ export function MobileBottomNav() {
     <>
       <div aria-hidden className="h-[72px] lg:hidden" />
       <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
-        <div className="relative rounded-t-3xl border-t border-[var(--border)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.10)]">
+        <div className="relative rounded-t-3xl border-t border-[var(--border)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-4px_rgba(15,23,42,0.22),0_-2px_6px_rgba(15,23,42,0.08)]">
           <div className="grid grid-cols-5 items-stretch px-1">
             {LEFT.map(tab)}
             <div className="relative flex h-[60px] flex-col items-center justify-end pb-1">
@@ -84,7 +84,7 @@ export function MobileBottomNav() {
                * reads as a bump of the bar itself instead of a hole in it. */}
               <span
                 aria-hidden
-                className="absolute -top-[30px] size-[68px] rounded-full bg-white shadow-[0_-6px_12px_-6px_rgba(15,23,42,0.12)]"
+                className="absolute -top-[30px] size-[68px] rounded-full bg-white shadow-[0_-8px_14px_-6px_rgba(15,23,42,0.2)]"
               />
               <button
                 type="button"

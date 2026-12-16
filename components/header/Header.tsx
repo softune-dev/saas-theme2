@@ -418,6 +418,23 @@ export function Header({
                 </button>
               </div>
 
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg bg-[var(--brand)] py-2.5 text-center text-sm font-semibold text-[var(--brand-fg)] hover:opacity-90"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg border border-[var(--brand)] py-2.5 text-center text-sm font-semibold text-[var(--brand)] hover:bg-[var(--muted)]"
+                >
+                  Register
+                </Link>
+              </div>
+
               <form onSubmit={onSearch} className="mt-4">
                 <div className="flex overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--muted)]">
                   <input
@@ -479,25 +496,11 @@ export function Header({
 
               <div className="border-t border-[var(--border)] pt-4">
                 <Link
-                  href="/login"
+                  href="/track-order"
                   onClick={() => setMobileOpen(false)}
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] py-2.5 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--muted)]"
                 >
-                  <span
-                    aria-hidden
-                    className="block size-5 bg-[var(--foreground)]"
-                    style={{
-                      WebkitMaskImage: "url(/assets/user.svg)",
-                      maskImage: "url(/assets/user.svg)",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                    }}
-                  />
-                  <span>Sign In / Register</span>
+                  Track order
                 </Link>
               </div>
             </motion.div>

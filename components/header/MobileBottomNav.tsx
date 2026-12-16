@@ -77,22 +77,29 @@ export function MobileBottomNav() {
       <div aria-hidden className="h-[72px] lg:hidden" />
       <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <div className="relative rounded-t-3xl border-t border-[var(--border)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.10)]">
-          <div className="grid grid-cols-5 items-end px-1">
+          <div className="grid grid-cols-5 items-stretch px-1">
             {LEFT.map(tab)}
-            <div className="flex justify-center">
+            <div className="relative flex h-[60px] flex-col items-center justify-end pb-1">
+              {/* A white collar the same colour as the bar, so the button
+               * reads as a bump of the bar itself instead of a hole in it. */}
+              <span
+                aria-hidden
+                className="absolute -top-[30px] size-[68px] rounded-full bg-white shadow-[0_-6px_12px_-6px_rgba(15,23,42,0.12)]"
+              />
               <button
                 type="button"
                 onClick={openDrawer}
                 aria-label="Cart"
-                className="relative -mt-7 flex size-[60px] items-center justify-center rounded-full bg-[var(--brand)] text-[var(--brand-fg)] shadow-[0_8px_20px_-4px_rgba(0,0,0,0.35)] ring-[5px] ring-[var(--background)] transition-transform active:scale-95"
+                className="absolute -top-[24px] flex size-14 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--brand-fg)] shadow-[0_6px_14px_-3px_rgba(0,0,0,0.35)] transition-transform active:scale-95"
               >
-                <BagIcon className="size-7" />
+                <BagIcon className="size-6" />
                 {itemCount > 0 ? (
-                  <span className="absolute -right-0.5 -top-0.5 flex size-[22px] items-center justify-center rounded-full bg-white text-[11px] font-bold leading-none text-[var(--brand)] shadow ring-1 ring-black/10">
+                  <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-[var(--brand)] shadow ring-1 ring-black/10">
                     {itemCount}
                   </span>
                 ) : null}
               </button>
+              <span className="relative text-[10px] font-semibold text-[var(--muted-foreground)]">Cart</span>
             </div>
             {RIGHT.map(tab)}
           </div>

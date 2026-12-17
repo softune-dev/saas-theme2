@@ -34,7 +34,11 @@ export type CheckoutCustomer = {
    * app/api/public.py, the real gate). */
   phone: string;
   address: string;
+  /** "Thana, District" in one line: what the courier booking, the dashboard
+   * and the emails already print. */
   city: string;
+  district?: string;
+  thana?: string;
   zip: string;
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const API_BASE_URL =
@@ -28,6 +28,47 @@ const HEADLINE: Record<Stage, string> = {
   cancelled: "Order cancelled",
   refunded: "Order refunded",
 };
+
+
+// Little coloured stickers, drawn inline so there is nothing to download.
+const STICKER: Record<Stage | "none", { from: string; to: string; glyph: ReactNode }> = {
+  placed: { from: "#60a5fa", to: "#2563eb", glyph: <path d="M4 8l8-4 8 4v8l-8 4-8-4V8zm0 0l8 4m0 0l8-4m-8 4v8" /> },
+  confirmed: { from: "#4ade80", to: "#16a34a", glyph: <path d="M5 12.5l4.5 4.5L19 7.5" /> },
+  shipped: { from: "#fbbf24", to: "#f97316", glyph: <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm10 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /> },
+  delivered: { from: "#34d399", to: "#059669", glyph: <path d="M4 11l8-7 8 7v9H4zM9.5 20v-5h5v5" /> },
+  cancelled: { from: "#fb7185", to: "#e11d48", glyph: <path d="M6 6l12 12M18 6L6 18" /> },
+  refunded: { from: "#a78bfa", to: "#7c3aed", glyph: <path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)" /> },
+  none: { from: "#94a3b8", to: "#64748b", glyph: <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" /> },
+};
+
+function Sticker({ kind }: { kind: Stage | "none" }) {
+  const { from, to, glyph } = STICKER[kind];
+  const id = `g-${kind}`;
+  return (
+    <motion.svg
+      width="72"
+      height="72"
+      viewBox="0 0 24 24"
+      initial={{ scale: 0.4, rotate: -12, opacity: 0 }}
+      animate={{ scale: 1, rotate: 0, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 380, damping: 14, delay: 0.1 }}
+      className="drop-shadow-lg"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={from} />
+          <stop offset="1" stopColor={to} />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="11.5" fill={`url(#${id})`} />
+      <ellipse cx="9" cy="6.5" rx="5" ry="2.4" fill="#fff" opacity="0.22" />
+      <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(2.4 2.4) scale(0.8)">
+        {glyph}
+      </g>
+    </motion.svg>
+  );
+}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -107,7 +148,7 @@ export function TrackOrderClient({ host }: { host: string }) {
       <AnimatePresence>
         {orders !== null ? (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-xs sm:items-center"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-5 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -117,47 +158,49 @@ export function TrackOrderClient({ host }: { host: string }) {
               role="dialog"
               aria-modal="true"
               aria-label="Order status"
-              className="max-h-[85dvh] w-full max-w-md overflow-y-auto bg-[var(--background)] p-6 shadow-2xl rounded-[calc(var(--theme-btn-radius,0px)*1.5)]"
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
+              className="relative max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-[var(--background)] px-6 pb-7 pt-8 text-center shadow-2xl"
+              initial={{ scale: 0.92, y: 16, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.95, y: 8, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mb-5 flex items-center justify-between">
-                <h2 className="font-display text-xl text-[var(--foreground)]">Order status</h2>
-                <button
-                  type="button"
-                  onClick={() => setOrders(null)}
-                  aria-label="Close"
-                  className="-mr-2 p-2 text-xl leading-none text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                >
-                  ×
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setOrders(null)}
+                aria-label="Close"
+                className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full text-xl leading-none text-[var(--muted-foreground)] hover:bg-black/5 hover:text-[var(--foreground)]"
+              >
+                ×
+              </button>
 
               {orders.length === 0 ? (
-                <p className="py-4 text-sm text-[var(--muted-foreground)]">
-                  We couldn&apos;t find an order with that number. Check it and try again.
-                </p>
+                <div className="flex flex-col items-center gap-4">
+                  <Sticker kind="none" />
+                  <div>
+                    <p className="text-lg font-semibold text-[var(--foreground)]">No order found</p>
+                    <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                      Check the order number or phone number and try again.
+                    </p>
+                  </div>
+                </div>
               ) : (
-                <ul className="space-y-6">
+                <ul className="space-y-7">
                   {orders.map((o) => {
                     const at = STEPS.findIndex((s) => s.key === o.stage);
                     return (
-                      <li key={o.order_number} className="border-t border-[var(--border)] pt-5 first:border-t-0 first:pt-0">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <span className="font-semibold text-[var(--foreground)]">{o.order_number}</span>
-                          <span className="text-xs text-[var(--muted-foreground)]">{formatDate(o.placed_at)}</span>
+                      <li key={o.order_number} className="border-t border-[var(--border)] pt-6 first:border-t-0 first:pt-0">
+                        <div className="flex flex-col items-center">
+                          <Sticker kind={o.stage} />
+                          <p className="mt-3 text-xl font-semibold text-[var(--foreground)]">
+                            {HEADLINE[o.stage]}
+                          </p>
+                          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                            {o.order_number} · {formatDate(o.placed_at)}
+                          </p>
                         </div>
-                        <p
-                          className={`mt-1 text-lg font-medium ${
-                            at < 0 ? "text-red-600" : "text-[var(--brand)]"
-                          }`}
-                        >
-                          {HEADLINE[o.stage]}
-                        </p>
                         {at >= 0 ? (
-                          <div className="mt-4">
+                          <div className="mt-5 text-left">
                             <div className="flex gap-1.5">
                               {STEPS.map((s, i) => (
                                 <span

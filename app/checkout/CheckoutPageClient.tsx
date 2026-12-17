@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FreeDeliveryBar } from "@/components/cart/FreeDeliveryBar";
+import { DeliveryRates } from "@/components/checkout/DeliveryRates";
 import { SearchSelect } from "@/components/checkout/SearchSelect";
 import { DISTRICTS, thanasOf, zoneForDistrict } from "@/lib/bd-locations";
 import { useCart } from "@/components/cart/CartContext";
@@ -451,6 +452,10 @@ export function CheckoutPageClient({
                 </div>
               </div>
             </section>
+
+            <div className="rounded-xl border border-[var(--border)] bg-white p-5">
+              <DeliveryRates roundedClass="rounded-lg" />
+            </div>
 
             {/* Only what the merchant actually enabled in Settings → Payments.
              * No fabricated COD default: if nothing is enabled, say so honestly. */}
